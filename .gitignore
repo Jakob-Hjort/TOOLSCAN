@@ -1,0 +1,28 @@
+
+# .NET
+bin/
+obj/
+.vs/
+
+# ESP-IDF
+build/
+sdkconfig.old
+
+# Python
+__pycache__/
+.venv/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Miljøfiler
+.env
+.env.*
+
+# VS Code lokale indstillinger
+.vscode/
+
+# Midlertidige dokumentfiler
+.~lock.*
