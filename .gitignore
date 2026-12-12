@@ -26,3 +26,7 @@ __pycache__/
 
 # Midlertidige dokumentfiler
 .~lock.*
+
+# Ignorer fejlagtige .NET-buildmapper med backslash
+bin\Debug/
+obj\Debug/
