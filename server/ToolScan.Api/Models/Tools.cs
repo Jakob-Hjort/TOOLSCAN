@@ -14,4 +14,8 @@ public class Tool
     public string AddressType { get; set; } = string.Empty;
 
     public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
+
+    public int? ToolModelId { get; set; }
+    public ToolModel? ToolModel { get; set; }
+    public Guid? RegistrationId { get; set; }
 }

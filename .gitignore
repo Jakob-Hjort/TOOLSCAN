@@ -28,5 +28,5 @@ __pycache__/
 .~lock.*
 
 # Ignorer fejlagtige .NET-buildmapper med backslash
-bin\Debug/
-obj\Debug/
+**/bin\\Debug/
+**/obj\\Debug/
