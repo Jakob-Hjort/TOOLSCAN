@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+project(toolscan_rssi_tests C)
+enable_testing()
+set(SCANNER_MAIN "${CMAKE_CURRENT_LIST_DIR}/../../firmware/ToolScan.Scanner/main")
+add_executable(rssi_tests test_rssi.c
+    "${SCANNER_MAIN}/rssi_analyzer.c"
+    "${SCANNER_MAIN}/scan_state.c")
+target_include_directories(rssi_tests PRIVATE "${SCANNER_MAIN}")
+set_target_properties(rssi_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+if(MSVC)
+    target_compile_options(rssi_tests PRIVATE /W4 /WX)
+else()
+    target_compile_options(rssi_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_test(NAME rssi_analysis COMMAND rssi_tests)
