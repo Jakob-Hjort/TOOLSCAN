@@ -86,22 +86,7 @@ esp_err_t toolscan_display_test(void)
     CHECK(esp_lcd_panel_mirror(panel, TOOLSCAN_LCD_MIRROR_X, TOOLSCAN_LCD_MIRROR_Y));
     CHECK(esp_lcd_panel_invert_color(panel, TOOLSCAN_LCD_INVERT));
     CHECK(esp_lcd_panel_disp_on_off(panel, true));
-    for (int y = 0; y < TOOLSCAN_LCD_HEIGHT; ++y) {
-        for (int x = 0; x < TOOLSCAN_LCD_WIDTH; ++x) {
-            uint16_t color = 0;
-            if (y >= 120 && y < 200) {
-                if (x >= 12 && x < 76) { color = 0xF800; }
-                if (x >= 88 && x < 152) { color = 0x07E0; }
-                if (x >= 164 && x < 228) { color = 0x001F; }
-            }
-            /* RGB565 wire order is MSB first; ESP32 RAM is little endian. */
-            line[x] = (uint16_t)((color >> 8) | (color << 8));
-        }
-        CHECK(esp_lcd_panel_draw_bitmap(panel, 0, y, TOOLSCAN_LCD_WIDTH, y + 1, line));
-        /* Never reuse/free DMA memory until the queued color transfer completes. */
-        xSemaphoreTake(done, portMAX_DELAY);
-    }
-    ESP_LOGI("DISPLAY", "ST7789 test drawn: black background, red/green/blue left to right, 240x320");
+    ESP_LOGI("DISPLAY", "ST7789 initialized for GUI");
     persistent_panel = panel;
     persistent_done = done;
     persistent_line = line;

@@ -11,6 +11,9 @@ typedef struct {
     uint8_t address_type;
     int8_t rssi;
     uint64_t observed_ms; /* Monotonic time, not UTC. */
+    uint8_t advertising_length;
+    uint8_t advertising[31]; /* Last legacy advertising payload, not a permanent identity. */
+    uint8_t event_type;
 } rssi_observation_t;
 
 typedef struct {
@@ -29,6 +32,9 @@ typedef struct {
     float baseline_rssi;
     uint32_t baseline_samples;
     uint64_t baseline_seen_ms;
+    uint8_t advertising_length;
+    uint8_t advertising[31];
+    uint8_t event_type;
 } rssi_device_t;
 
 typedef struct {
@@ -43,7 +49,8 @@ typedef enum {
     RSSI_TOO_FEW_SAMPLES,
     RSSI_STALE,
     RSSI_NO_NEAR_SAMPLES,
-    RSSI_NO_GAIN
+    RSSI_NO_GAIN,
+    RSSI_UNSTABLE
 } rssi_status_t;
 
 typedef struct {

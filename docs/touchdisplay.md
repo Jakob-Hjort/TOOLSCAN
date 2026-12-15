@@ -1,6 +1,27 @@
 # Minimal displaytest
 
+## Firmwarefærdiggørelse – 15. december 2026
+
+Wi-Fi-/servermenu, skærmtastatur, API-katalog, MQTT med applikations-ACK og
+en persistent registreringskø er nu implementeret. Se
+[den aktuelle embedded-beskrivelse og teststatus](EMBEDDED_IMPLEMENTATION.md).
+Den beskriver også de nye RAM-/partitionsindstillinger. Afsnittene nedenfor
+er historik; deres udsagn om manglende netværksfunktioner og fast LVGL-pulje
+beskriver tidligere versioner.
+
+Den afsluttende version er flashet på COM4 med manuel BOOT og uden automatisk
+reset. Opstart samt to UART-styrede BLE-forløb er verificeret med 23/20 enheder,
+ingen tabte rapporter og heap-integritet OK. Fri RAM under måling er cirka
+47–48 kB. Fysisk touch/tastatur og Wi-Fi-menuen kræver stadig afprøvning.
+
 ## Aktuel GUI-version – 13. december 2026
+
+Efter enkelhedsgennemgangen tegnes RGB-engangstesten ikke længere ved normal
+opstart. Funktionen `toolscan_display_test()` initialiserer alene det vedvarende
+displayinterface til GUI'en; navnet er historisk. Rå touchlogning er nu DEBUG
+i stedet for INFO. LVGL hentes gennem manifest/lockfil; genererede biblioteks-
+filer under `managed_components/` skal ikke versionsstyres. Se også
+[H4-kravmatrix og gennemgang](H4-requirements.md).
 
 Buildet er gennemført med ESP-IDF 5.5.6 og LVGL 8.4.0, exitkode 0.
 De 16 eksisterende RSSI/state-testgrupper består fortsat. UI, touchklik og kold

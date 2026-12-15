@@ -12,6 +12,7 @@
 #define CANDIDATE_MAX_AGE_MS 4000
 #define MIN_RSSI_GAIN_DB 3.0f
 #define AMBIGUOUS_SCORE_MARGIN 3.0f
+#define RSSI_MAX_SPREAD_DB 20 /* Reject a very unstable last-ten-sample window. */
 #define MAX_DISPLAY_DEVICES 10
 #define REPORT_QUEUE_LENGTH 32
 #define ANALYSIS_POLL_MS 20

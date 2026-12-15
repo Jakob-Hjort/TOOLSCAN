@@ -1,6 +1,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include "rssi_analyzer.h"
 #define UI_MAX_CANDIDATES 50
 typedef struct {
     char address[18];
@@ -8,7 +9,11 @@ typedef struct {
     int latest;
     float median;
     float delta;
-    char quality[64];
+    float baseline;
+    bool baseline_valid, near_valid;
+    unsigned baseline_samples, near_samples;
+    char advertising[63];
+    rssi_status_t status; /* Store the code once; GUI looks up the shared text. */
 } toolscan_ui_candidate_t;
 typedef struct {
     int mode;

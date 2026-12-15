@@ -23,6 +23,7 @@
 #include "display_test.h"
 #include "touch_test.h"
 #include "toolscan_ui.h"
+#include "toolscan_network.h"
 
 #define START_REQUEST_BIT (1UL << 0)
 
@@ -129,6 +130,9 @@ static int gap_event(struct ble_gap_event *event, void *arg)
             },
         };
         memcpy(report.observation.address, event->disc.addr.val, sizeof(report.observation.address));
+        report.observation.advertising_length = event->disc.length_data > 31 ? 31 : event->disc.length_data;
+        memcpy(report.observation.advertising, event->disc.data, report.observation.advertising_length);
+        report.observation.event_type = event->disc.event_type;
         if (xQueueSend(report_queue, &report, 0) != pdTRUE) {
             atomic_fetch_add(&dropped_reports, 1);
         }
@@ -289,7 +293,16 @@ static void publish_snapshot(uint64_t now_ms)
         candidate->latest = device->latest_rssi;
         candidate->median = device->median_rssi;
         candidate->delta = result->delta_db;
-        snprintf(candidate->quality, sizeof(candidate->quality), "%s", rssi_status_name(result->status));
+        candidate->baseline = device->baseline_rssi;
+        candidate->baseline_valid = device->baseline_valid;
+        candidate->near_valid = device->history_count > 0;
+        candidate->baseline_samples = device->baseline_samples;
+        candidate->near_samples = device->phase_samples;
+        candidate->advertising[0] = 0;
+        for (unsigned j = 0; j < device->advertising_length; ++j) {
+            snprintf(candidate->advertising + j * 2, 3, "%02X", device->advertising[j]);
+        }
+        candidate->status = result->status;
     }
     toolscan_ui_publish(&gui_snapshot);
 }
@@ -481,6 +494,9 @@ void app_main(void)
         ESP_LOGE(TAG, "NVS init failed: %s; existing data preserved", esp_err_to_name(err));
         return;
     }
+
+    err = toolscan_network_start();
+    if (err != ESP_OK) { ESP_LOGE(TAG, "Network startup failed: %s; BLE continues", esp_err_to_name(err)); }
 
     report_queue = xQueueCreate(REPORT_QUEUE_LENGTH, sizeof(scan_report_t));
     display_queue = xQueueCreate(1, sizeof(display_snapshot_t));

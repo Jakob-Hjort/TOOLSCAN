@@ -101,7 +101,7 @@ static void touch_task(void *arg)
                     }
                     toolscan_ui_touch(mx, my, true);
                     if (now - last_log >= pdMS_TO_TICKS(150)) {
-                        ESP_LOGI("TOUCH", "raw X=%d Y=%d Z=%d -> screen X=%d Y=%d", raw_x, raw_y, pressure, mx, my);
+                        ESP_LOGD("TOUCH", "raw X=%d Y=%d Z=%d -> screen X=%d Y=%d", raw_x, raw_y, pressure, mx, my);
                         last_log = now;
                     }
                 }

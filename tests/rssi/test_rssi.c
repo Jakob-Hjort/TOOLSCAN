@@ -390,6 +390,31 @@ static void test_repeated_cycles_without_allocations(void)
 #endif
 }
 
+static void test_unstable_and_advertising(void)
+{
+    rssi_analyzer_t analyzer;
+    rssi_analyzer_init(&analyzer);
+    add_samples(&analyzer, 1, -70, 5, 8000);
+    rssi_analyzer_begin_near(&analyzer, 10000);
+    for (unsigned i = 0; i < 10; ++i) {
+        rssi_observation_t sample = observation(1, 0, i % 2 ? -35 : -75, 18000 + i);
+        sample.advertising_length = 3;
+        sample.advertising[0] = 2; sample.advertising[1] = 1; sample.advertising[2] = 6;
+        CHECK(rssi_analyzer_observe(&analyzer, &sample));
+    }
+    rssi_result_t results[MAX_BLE_DEVICES];
+    CHECK(rssi_analyzer_rank(&analyzer, 20000, true, results) == 1);
+    CHECK(results[0].status == RSSI_UNSTABLE && !results[0].eligible);
+    CHECK(analyzer.devices[0].advertising_length == 3 && analyzer.devices[0].advertising[2] == 6);
+    rssi_analyzer_init(&analyzer);
+    for (unsigned i = 0; i < 10; ++i) {
+        rssi_observation_t sample = observation(1, 0, i % 2 ? -30 : -80, 8000 + i);
+        CHECK(rssi_analyzer_observe(&analyzer, &sample));
+    }
+    rssi_analyzer_begin_near(&analyzer, 10000);
+    CHECK(!analyzer.devices[0].baseline_valid);
+}
+
 int main(void)
 {
     test_median_odd();
@@ -408,6 +433,7 @@ int main(void)
     test_delayed_observation_and_saturated_counts();
     test_stop_ack_and_results_once();
     test_repeated_cycles_without_allocations();
-    puts("PASS: 16 RSSI/state test groups (including 10000 full 50-device cycles)");
+    test_unstable_and_advertising();
+    puts("PASS: 17 RSSI/state test groups (including 10000 full 50-device cycles)");
     return EXIT_SUCCESS;
 }

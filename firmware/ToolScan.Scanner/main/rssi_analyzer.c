@@ -17,6 +17,17 @@ static void increment(uint32_t *value)
     }
 }
 
+static int sample_spread(const rssi_device_t *device)
+{
+    if (device->history_count == 0) { return 0; }
+    int minimum = device->history[0], maximum = minimum;
+    for (size_t i = 1; i < device->history_count; ++i) {
+        if (device->history[i] < minimum) { minimum = device->history[i]; }
+        if (device->history[i] > maximum) { maximum = device->history[i]; }
+    }
+    return maximum - minimum;
+}
+
 float rssi_median(const int8_t *samples, size_t count)
 {
     if (samples == NULL || count == 0 || count > RSSI_HISTORY_SIZE) {
@@ -86,6 +97,11 @@ bool rssi_analyzer_observe(rssi_analyzer_t *analyzer, const rssi_observation_t *
         device->address_type = observation->address_type;
     }
     device->latest_rssi = observation->rssi;
+    if (observation->advertising_length > 0 && observation->advertising_length <= sizeof(device->advertising)) {
+        device->advertising_length = observation->advertising_length;
+        memcpy(device->advertising, observation->advertising, device->advertising_length);
+        device->event_type = observation->event_type;
+    }
     device->last_seen_ms = observation->observed_ms;
     increment(&device->total_samples);
     increment(&device->phase_samples);
@@ -109,6 +125,7 @@ void rssi_analyzer_begin_near(rssi_analyzer_t *analyzer, uint64_t now_ms)
         device->baseline_samples = device->phase_samples;
         device->baseline_seen_ms = device->last_seen_ms;
         device->baseline_valid = device->history_count >= MIN_RSSI_SAMPLES &&
+            sample_spread(device) <= RSSI_MAX_SPREAD_DB &&
             age_ms(now_ms, device->last_seen_ms) <= CANDIDATE_MAX_AGE_MS;
         device->history_count = 0;
         device->history_next = 0;
@@ -133,6 +150,8 @@ static rssi_result_t evaluate(const rssi_device_t *device, size_t index,
         result.status = RSSI_STALE;
     } else if (device->history_count < MIN_RSSI_SAMPLES) {
         result.status = RSSI_TOO_FEW_SAMPLES;
+    } else if (sample_spread(device) > RSSI_MAX_SPREAD_DB) {
+        result.status = RSSI_UNSTABLE;
     } else if (!near_phase || !device->baseline_valid) {
         result.status = RSSI_NO_BASELINE;
     } else if (result.delta_db < MIN_RSSI_GAIN_DB) {
@@ -207,6 +226,7 @@ const char *rssi_status_name(rssi_status_t status)
     case RSSI_STALE: return "USIKKER: ikke set for nylig";
     case RSSI_NO_NEAR_SAMPLES: return "USIKKER: ingen naerhedsmaalinger";
     case RSSI_NO_GAIN: return "USIKKER: utilstraekkelig signalstigning";
+    case RSSI_UNSTABLE: return "USIKKER: ustabilt signal (>20 dB spaend)";
     default: return "USIKKER";
     }
 }

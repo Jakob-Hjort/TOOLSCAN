@@ -7,6 +7,7 @@ obj/
 # ESP-IDF
 build/
 sdkconfig.old
+managed_components/
 
 # Python
 __pycache__/
